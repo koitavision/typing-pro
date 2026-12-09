@@ -155,7 +155,7 @@ export function App() {
             }}
           >
             <span className="brand-mark">
-              <img src="/logo.jpg" alt="Logo DactyloPro" className="brand-logo-img" />
+              <img src="/favicon.svg" alt="" className="brand-logo-img" />
             </span>
             <span className="brand-text">
               <strong>DactyloPro</strong>

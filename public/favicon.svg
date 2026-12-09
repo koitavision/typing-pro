@@ -1,12 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="accent" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#818cf8" />
     </linearGradient>
+    <linearGradient id="key" x1="32" y1="28" x2="32" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <filter id="glow" x="10" y="12" width="44" height="42" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#0b1220" />
-  <rect x="11" y="10" width="42" height="44" rx="9" fill="#131c2e" stroke="url(#g)" stroke-width="3" />
-  <line x1="23" y1="22" x2="23" y2="42" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
-  <path d="M29 22 L42 32 L29 42" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#0b1220" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="url(#accent)" stroke-opacity=".48" stroke-width="1.5" />
+  <path d="M16 19.5h5m5 0h12m5 0h5" stroke="#64748b" stroke-linecap="round" stroke-width="2.5" />
+  <path d="M13.5 26.5h5m5 0h17m5 0h5" stroke="#64748b" stroke-linecap="round" stroke-width="2.5" />
+  <rect x="13" y="31" width="9" height="9" rx="2.5" fill="#1e293b" stroke="#475569" />
+  <rect x="27.5" y="29.5" width="11" height="11" rx="3" fill="url(#key)" />
+  <rect x="29.75" y="32" width="6.5" height="1.5" rx=".75" fill="#082f49" fill-opacity=".72" />
+  <rect x="29.75" y="35" width="4.25" height="1.5" rx=".75" fill="#082f49" fill-opacity=".55" />
+  <rect x="42" y="31" width="9" height="9" rx="2.5" fill="#1e293b" stroke="#475569" />
+  <rect x="18" y="45" width="28" height="3" rx="1.5" fill="url(#accent)" />
+  <circle cx="32.5" cy="50.5" r="1.5" fill="#67e8f9" fill-opacity=".8" />
+  <rect x="26.5" y="28.5" width="13" height="13" rx="4" fill="url(#key)" filter="url(#glow)" opacity=".34" />
 </svg>
