@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   layout: 'azerty',
   typingMode: 'tolerant',
   theme: 'dark',
-  themePreset: 'nocturne',
+  themePreset: 'innov',
   soundEnabled: true,
   soundPack: 'mechanical',
   pacemakerEnabled: true,

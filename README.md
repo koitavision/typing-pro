@@ -1,6 +1,7 @@
-# DactyloPro
+# Innov-dactylo · DactyloPro
 
-Application de dactylographie en français avec parcours progressif, défis quotidiens,
+Application de dactylographie en français avec identité Innov bleue et orange,
+animation de marque, entraînement à cadence guidée, parcours progressif, défis quotidiens,
 statistiques, succès, objectifs personnalisables et rappels locaux.
 
 ## Développement

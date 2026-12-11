@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Activity,
   Eye,
   EyeOff,
   Gauge,
@@ -74,6 +75,7 @@ export const TypingStage: React.FC<TypingStageProps> = ({
   const [maxCombo, setMaxCombo] = useState(0);
   const [milestoneText, setMilestoneText] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [paceHistory, setPaceHistory] = useState<{ second: number; wpm: number }[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [isFocused, setIsFocused] = useState(true);
@@ -217,6 +219,7 @@ export const TypingStage: React.FC<TypingStageProps> = ({
     setMaxCombo(0);
     setMilestoneText(null);
     setElapsedMs(0);
+    setPaceHistory([]);
     setIsRunning(false);
     setIsFinished(false);
     setPressedKeyId(null);
@@ -324,6 +327,10 @@ export const TypingStage: React.FC<TypingStageProps> = ({
           rawWpm: calculateWpm(total, elapsed),
           accuracy: calculateAccuracy(Math.max(0, total - errs), total),
         });
+        setPaceHistory((previous) => [
+          ...previous,
+          { second: currentSecond, wpm: calculateWpm(correctChars, elapsed) },
+        ].slice(-24));
       }
 
       if (exercise.durationSeconds && elapsed >= exercise.durationSeconds * 1000) {
@@ -361,8 +368,15 @@ export const TypingStage: React.FC<TypingStageProps> = ({
   }, []);
 
   const triggerMilestone = useCallback((newCombo: number) => {
-    if (newCombo > 0 && newCombo % 25 === 0) {
-      setMilestoneText(`Série ×${newCombo} sans faute !`);
+    const milestones: Record<number, string> = {
+      5: 'Combo ×5 · le rythme est lancé !',
+      10: 'Combo ×10 · belle précision !',
+      25: 'Combo ×25 · frappe en feu !',
+      50: 'Combo ×50 · incroyable maîtrise !',
+      100: 'Combo ×100 · performance exceptionnelle !',
+    };
+    if (milestones[newCombo]) {
+      setMilestoneText(milestones[newCombo]);
       if (milestoneTimeoutRef.current) {
         window.clearTimeout(milestoneTimeoutRef.current);
       }
@@ -564,6 +578,28 @@ export const TypingStage: React.FC<TypingStageProps> = ({
     totalKeystrokes
   );
   const progressPct = Math.round((cursor / Math.max(1, promptText.length)) * 100);
+  const paceScaleMax = Math.max(
+    exercise.targetWpm * 1.35,
+    ...paceHistory.map((point) => point.wpm),
+    20
+  );
+  const lastPaceY = paceHistory.length
+    ? 40 - (paceHistory[paceHistory.length - 1].wpm / paceScaleMax) * 34
+    : 40;
+  const pacePolyline = paceHistory
+    .map((point, index) => {
+      const x = paceHistory.length < 2 ? 120 : (index / (paceHistory.length - 1)) * 240;
+      const y = 40 - (point.wpm / paceScaleMax) * 34;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+  const targetLineY = 40 - (exercise.targetWpm / paceScaleMax) * 34;
+  const pacePercent = Math.min(100, Math.round((liveWpm / exercise.targetWpm) * 100));
+  const paceMessage = !isRunning
+    ? 'La courbe se dessine pendant votre exercice'
+    : liveWpm >= exercise.targetWpm
+      ? 'Objectif atteint · garde ce rythme !'
+      : `Encore ${exercise.targetWpm - liveWpm} MPM pour atteindre l’objectif`;
   const displaySeconds = exercise.durationSeconds
     ? Math.max(0, exercise.durationSeconds - Math.floor(elapsedMs / 1000))
     : Math.floor(elapsedMs / 1000);
@@ -725,6 +761,68 @@ export const TypingStage: React.FC<TypingStageProps> = ({
         </div>
       </div>
 
+      <section className={`pace-panel ${isRunning ? 'pace-active' : ''}`} aria-label="Cadence en direct">
+        <div className="pace-copy">
+          <span className={`pace-indicator ${isRunning ? (pacePercent >= 100 ? 'on-target' : 'building') : ''}`} />
+          <div>
+            <strong><Activity size={14} /> Cadence en direct</strong>
+            <small>{paceMessage}</small>
+            <div
+              className="pace-meter"
+              role="progressbar"
+              aria-label="Progression vers l’objectif de vitesse"
+              aria-valuenow={pacePercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <span style={{ width: `${pacePercent}%` }} />
+            </div>
+          </div>
+        </div>
+        <div className="live-speed-chart-wrap">
+          <svg
+            className="live-speed-chart"
+            viewBox="0 0 240 44"
+            role="img"
+            aria-label={`Courbe de vitesse en direct, objectif ${exercise.targetWpm} mots par minute`}
+          >
+            <line
+              x1="0"
+              y1={targetLineY}
+              x2="240"
+              y2={targetLineY}
+              stroke="var(--accent-2)"
+              strokeDasharray="4 4"
+              strokeOpacity=".8"
+            />
+            {pacePolyline && (
+              <>
+                <polyline
+                  points={pacePolyline}
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="pace-line-draw"
+                />
+                <circle
+                  cx={paceHistory.length < 2 ? 120 : 240}
+                  cy={lastPaceY}
+                  r="3.5"
+                  fill="var(--accent)"
+                  className="pace-dot"
+                />
+              </>
+            )}
+          </svg>
+        </div>
+        <div className="pace-value">
+          CIBLE <strong>{exercise.targetWpm}</strong>
+          <small> MPM · {pacePercent}%</small>
+        </div>
+      </section>
+
       <div className="progress-track" aria-hidden="true">
         <div className="progress-fill" style={{ width: `${progressPct}%` }} />
       </div>
@@ -747,6 +845,9 @@ export const TypingStage: React.FC<TypingStageProps> = ({
             >
               <Flame size={14} />
               <span>×{combo} sans faute</span>
+              <span className="combo-meter" aria-hidden="true">
+                <span style={{ width: `${(combo % 25 || (combo > 0 ? 100 : 0)) * 4}%` }} />
+              </span>
             </div>
           )}
           {milestoneText && (

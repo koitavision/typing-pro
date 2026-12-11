@@ -48,7 +48,7 @@ export type TypingMode = 'tolerant' | 'strict';
 
 export type ThemeMode = 'dark' | 'light';
 
-export type ThemePreset = 'nocturne' | 'indigo' | 'emerald' | 'paper';
+export type ThemePreset = 'nocturne' | 'indigo' | 'emerald' | 'innov' | 'paper';
 
 export type SoundPack = 'mechanical' | 'thock' | 'pop' | 'off';
 

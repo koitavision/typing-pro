@@ -31,11 +31,18 @@ import { TypingStage } from './components/TypingStage';
 
 type ActiveTab = 'curriculum' | 'dashboard' | 'guide';
 
-const THEME_PRESETS: { id: ThemePreset; label: string; color: string; mode: 'dark' | 'light' }[] = [
-  { id: 'nocturne', label: 'Nocturne Cyan', color: '#38bdf8', mode: 'dark' },
-  { id: 'indigo', label: 'Indigo Néon', color: '#818cf8', mode: 'dark' },
-  { id: 'emerald', label: 'Émeraude Studio', color: '#34d399', mode: 'dark' },
-  { id: 'paper', label: 'Papier Clair', color: '#0284c7', mode: 'light' },
+const THEME_PRESETS: {
+  id: ThemePreset;
+  label: string;
+  color: string;
+  accent2: string;
+  mode: 'dark' | 'light';
+}[] = [
+  { id: 'nocturne', label: 'Nocturne Cyan', color: '#38bdf8', accent2: '#6366f1', mode: 'dark' },
+  { id: 'indigo', label: 'Indigo Néon', color: '#818cf8', accent2: '#ec4899', mode: 'dark' },
+  { id: 'emerald', label: 'Émeraude Studio', color: '#34d399', accent2: '#06b6d4', mode: 'dark' },
+  { id: 'innov', label: 'Innov · Bleu & Orange', color: '#60a5fa', accent2: '#fb923c', mode: 'dark' },
+  { id: 'paper', label: 'Papier Clair', color: '#0284c7', accent2: '#4f46e5', mode: 'light' },
 ];
 
 export function App() {
@@ -158,8 +165,18 @@ export function App() {
               <img src="/favicon.svg" alt="" className="brand-logo-img" />
             </span>
             <span className="brand-text">
-              <strong>DactyloPro</strong>
-              <small>Studio A–Z</small>
+              <strong className="brand-wordmark" aria-label="Innov-dactylo">
+                {'Innov-dactylo'.split('').map((letter, index) => (
+                  <span
+                    key={`${letter}-${index}`}
+                    aria-hidden="true"
+                    style={{ animationDelay: `${index * 45}ms` }}
+                  >
+                    {letter}
+                  </span>
+                ))}
+              </strong>
+              <small>DactyloPro · Studio A–Z</small>
             </span>
           </button>
 
@@ -219,7 +236,10 @@ export function App() {
                   title={preset.label}
                   aria-label={preset.label}
                   className={`theme-swatch-btn ${currentPreset === preset.id ? 'active' : ''}`}
-                  style={{ ['--swatch-color' as string]: preset.color }}
+                  style={{
+                    ['--swatch-color' as string]: preset.color,
+                    ['--swatch-accent-2' as string]: preset.accent2,
+                  }}
                   onClick={() =>
                     updateSettings({
                       themePreset: preset.id,
